@@ -2,15 +2,60 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Audio Visualizer</title>
+    <title>Power Walker Visualizer</title>
+    <style>
+    #canvas {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+    }
+    #canvas2 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+    body {
+        background: #60363a;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        gap: 1rem;
+    }
+    .cover {
+        -webkit-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+    </style>
 </head>
 <body>
-    <audio id="audio" controls src="assets/power walker.mp3"></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
-
+    <canvas id="canvas2" width="800" height="400"></canvas>
+    <canvas id="canvas" width="800" height="400"></canvas>
+    <img id="cover" draggable="false" style="z-index: 100;" width="600" src="assets/instructions.png" alt="cover art">
+    <audio id="audio" src="assets/power walker.mp3"></audio>
+    <script>
+        window.addEventListener('mousemove', (event) => {
+            document.getElementById("cover").style.marginLeft = (event.clientX - window.innerWidth/2)/20+"px"
+            document.getElementById("cover").style.marginRight = -(event.clientX - window.innerWidth/2)/20+"px"
+            document.getElementById("cover").style.marginTop = (event.clientY - window.innerHeight/2)/20+"px"
+            document.getElementById("cover").style.marginBottom = -(event.clientY - window.innerHeight/2)/20+"px"
+        });
+        window.addEventListener('click', (event) => {
+            document.getElementById("audio").play();
+            document.getElementById("cover").src = "assets/cover.png";
+        });
+    </script>
     <script>
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
+        const canvas2 = document.getElementById("canvas2"); // the tag we draw our visualizer to
+        const ctx2 = canvas2.getContext("2d"); // allows us to draw to the canvas
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
         let audioCtx; // lets us interact with the browser's audio
         let analyzer; // the audio analyzer!
@@ -25,10 +70,9 @@
                 source.connect(analyzer); // connect analyzer to the audio 
                 analyzer.connect(audioCtx.destination); // send to your speakers
 
-                analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
+                analyzer.fftSize = 256; // scary fast fourier transform, the math that lets this happen
 
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
-
                 draw();
             }
 
@@ -40,17 +84,30 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
         const barWidth = canvas.width / data.length; // define a bar width
-
+        ctx.fillStyle = "#e0c0c3"
         for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-            const height = data[i];
-
+            const height = data[i]/1.2 - 50;
             ctx.fillRect(
                 i * barWidth,
                 canvas.height - height,
-                barWidth - 1,
+                barWidth + 0.7,
                 height
             ); // create one bar!
         }
+
+        ctx2.clearRect(0, 0, canvas2.width, canvas2.height); // clear any other rectangles
+
+        ctx2.fillStyle = "#e0c0c3"
+        for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+            const height = -(data[-i+127]/1.2 + 50);
+            ctx2.fillRect(
+                i * barWidth,
+                canvas2.height - height- 500,
+                barWidth + 0.7,
+                height
+            ); // create one bar!
+        }
+
         requestAnimationFrame(draw);
     }
     </script>
