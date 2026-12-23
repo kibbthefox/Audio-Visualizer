@@ -37,14 +37,15 @@
 <body>
     <canvas id="canvas2" width="800" height="400"></canvas>
     <canvas id="canvas" width="800" height="400"></canvas>
+    <canvas id="canvas3" width="100" height="100"></canvas>
     <img id="cover" draggable="false" style="z-index: 100;" width="600" src="assets/instructions.png" alt="cover art">
     <audio id="audio" src="assets/power walker.mp3"></audio>
     <script>
         window.addEventListener('mousemove', (event) => {
             document.getElementById("cover").style.marginLeft = (event.clientX - window.innerWidth/2)/20+"px"
             document.getElementById("cover").style.marginRight = -(event.clientX - window.innerWidth/2)/20+"px"
-            document.getElementById("cover").style.marginTop = (event.clientY - window.innerHeight/2)/20+"px"
-            document.getElementById("cover").style.marginBottom = -(event.clientY - window.innerHeight/2)/20+"px"
+            document.getElementById("cover").style.marginTop = (event.clientY - window.innerHeight)/20+"px"
+            document.getElementById("cover").style.marginBottom = 20-(event.clientY - window.innerHeight)/20+"px"
         });
         window.addEventListener('click', (event) => {
             document.getElementById("audio").play();
@@ -54,16 +55,19 @@
     <script>
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
+        const canvas3 = document.getElementById("canvas3"); // the tag we draw our visualizer to
         const canvas2 = document.getElementById("canvas2"); // the tag we draw our visualizer to
         const ctx2 = canvas2.getContext("2d"); // allows us to draw to the canvas
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+        const ctx3 = canvas3.getContext("2d"); // allows us to draw to the canvas
         let audioCtx; // lets us interact with the browser's audio
         let analyzer; // the audio analyzer!
         let data; // frequency data
+        var centerY = document.getElementById("canvas3").getBoundingClientRect().top +100; 
+        const onda = new Uint8Array(256)
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
                 audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
-
                 const source = audioCtx.createMediaElementSource(audio); // audio source
                 analyzer = audioCtx.createAnalyser();
 
@@ -71,11 +75,11 @@
                 analyzer.connect(audioCtx.destination); // send to your speakers
 
                 analyzer.fftSize = 256; // scary fast fourier transform, the math that lets this happen
+                analyzer.smoothingTimeConstant = 0.75;
 
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
                 draw();
             }
-
             audioCtx.resume();
         };
     function draw() { // define a function called 'draw'
@@ -107,9 +111,27 @@
                 height
             ); // create one bar!
         }
-
+        drawWave();
         requestAnimationFrame(draw);
-    }
+    };
+    function drawWave() {
+            analyzer.getByteTimeDomainData(onda);
+            ctx.save()
+            ctx.beginPath()
+            for (let i = 0; i < onda.length; i++) {
+                const angle = (-90 + 270 * i / (onda.length - 1)) * Math.PI / 180; 
+                const radio = 55 + (onda[i] - 128) / 128 * 18; // This two only are for the circle I made
+                const x = 3.3*i;
+                const y = 20 +document.getElementById("cover").getBoundingClientRect().top + radio
+
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = "#e0c0c3"
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        };
     </script>
 </body>
 </html>
