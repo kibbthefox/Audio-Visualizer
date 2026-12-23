@@ -41,6 +41,22 @@
     <img id="cover" draggable="false" style="z-index: 100;" width="600" src="assets/instructions.png" alt="cover art">
     <audio id="audio" src="assets/power walker.mp3"></audio>
     <script>
+        var beathelp = 0
+        const cover = document.getElementById("cover");
+        function shift() {
+            if (cover.getAttribute("src") === "assets/cover.png") {
+                col1 = "#ffffff"
+                document.body.style.background = "#b0618a"
+                cover.src = "assets/cover2.png"
+            } else {
+                col1 = "#e0c0c3"
+                document.body.style.background = "#60363a"
+                cover.src = "assets/cover.png"
+            }
+        }
+    </script>
+    <script>
+        var help = 0
         window.addEventListener('mousemove', (event) => {
             document.getElementById("cover").style.marginLeft = (event.clientX - window.innerWidth/2)/20+"px"
             document.getElementById("cover").style.marginRight = -(event.clientX - window.innerWidth/2)/20+"px"
@@ -48,11 +64,15 @@
             document.getElementById("cover").style.marginBottom = 20-(event.clientY - window.innerHeight)/20+"px"
         });
         window.addEventListener('click', (event) => {
-            document.getElementById("audio").play();
-            document.getElementById("cover").src = "assets/cover.png";
+            if (help === 0) {
+                document.getElementById("audio").play();
+                document.getElementById("cover").src = "assets/cover.png";
+                help = 1
+            }
         });
     </script>
     <script>
+        var col1 = "#e0c0c3"
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const canvas3 = document.getElementById("canvas3"); // the tag we draw our visualizer to
@@ -63,7 +83,6 @@
         let audioCtx; // lets us interact with the browser's audio
         let analyzer; // the audio analyzer!
         let data; // frequency data
-        var centerY = document.getElementById("canvas3").getBoundingClientRect().top +100; 
         const onda = new Uint8Array(256)
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
@@ -83,12 +102,18 @@
             audioCtx.resume();
         };
     function draw() { // define a function called 'draw'
+        const beats = [32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159]
+        if (audio.currentTime >= (60/170) * beats[beathelp] - 0.02) {
+            shift();
+            beathelp += 1
+        }
+        
         analyzer.getByteFrequencyData(data);
 
         ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
         const barWidth = canvas.width / data.length; // define a bar width
-        ctx.fillStyle = "#e0c0c3"
+        ctx.fillStyle = col1
         for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
             const height = data[i]/1.2 - 50;
             ctx.fillRect(
@@ -99,9 +124,14 @@
             ); // create one bar!
         }
 
+        document.getElementById("cover").width = 600
+        for (let i = 0; i < data.length; i++) {
+            document.getElementById("cover").width += data[i]/140
+        }
+
         ctx2.clearRect(0, 0, canvas2.width, canvas2.height); // clear any other rectangles
 
-        ctx2.fillStyle = "#e0c0c3"
+        ctx2.fillStyle = col1
         for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
             const height = -(data[-i+127]/1.2 + 50);
             ctx2.fillRect(
@@ -122,12 +152,12 @@
                 const angle = (-90 + 270 * i / (onda.length - 1)) * Math.PI / 180; 
                 const radio = 55 + (onda[i] - 128) / 128 * 18; // This two only are for the circle I made
                 const x = 3.3*i;
-                const y = 20 +document.getElementById("cover").getBoundingClientRect().top + radio
+                const y = 30 +document.getElementById("cover").getBoundingClientRect().top + radio
 
                 if (i === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             }
-            ctx.strokeStyle = "#e0c0c3"
+            ctx.strokeStyle = col1
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.restore();
